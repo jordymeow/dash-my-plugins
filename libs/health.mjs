@@ -112,7 +112,8 @@ export function assessPlugin(plugin, wpVersion, asOf, policy = DEFAULT_POLICY) {
   const trend = estimateTrend(plugin.downloads, asOf);
   const compatibility = needsCompatibilityReview(plugin.tested, wpVersion);
   const actions = [];
-  if (!plugin.available) actions.push({ kind: 'data', level: 'unknown', label: 'Refresh plugin data', detail: 'WordPress.org metadata is unavailable.' });
+  if (plugin.closed) actions.push({ kind: 'closed', level: 'closed', label: 'Closed on WordPress.org', detail: `Closed${plugin.closedDate ? ` since ${plugin.closedDate}` : ''} and not available for download. Check the Plugin Team email.` });
+  else if (!plugin.available) actions.push({ kind: 'data', level: 'unknown', label: 'Refresh plugin data', detail: 'WordPress.org metadata is unavailable.' });
   if (release.state === 'overdue') actions.push({ kind: 'release', level: 'urgent', label: 'Prepare a new release', detail: `Last release ${release.age} days ago; your limit is ${policy.overdueDays} days.` });
   if (release.state === 'soon') actions.push({ kind: 'release', level: 'watch', label: 'Plan the next release', detail: `${release.daysLeft} days until your ${policy.overdueDays}-day release limit.` });
   if (compatibility) actions.push({ kind: 'compatibility', level: 'watch', label: 'Check WordPress compatibility', detail: `Tested up to ${plugin.tested}; the current release is ${wpVersion}.` });
@@ -120,9 +121,9 @@ export function assessPlugin(plugin, wpVersion, asOf, policy = DEFAULT_POLICY) {
   if (plugin.openSupport > 0) actions.push({ kind: 'support', level: 'watch', label: `Review ${plugin.openSupport} open ${plugin.openSupport === 1 ? 'thread' : 'threads'}`, detail: 'Unresolved WordPress.org support topics in the last two months; not necessarily unanswered.' });
   if (plugin.numRatings >= 5 && plugin.rating !== null && plugin.rating < 85) actions.push({ kind: 'rating', level: 'watch', label: 'Review recent feedback', detail: `The average rating is ${(plugin.rating / 20).toFixed(1)}/5.` });
   const incomplete = !plugin.available || !trend.available || release.state === 'unknown' || compatibility === null || plugin.openSupport === null;
-  const priority = release.state === 'overdue' ? 10000 + (release.age - policy.overdueDays) : release.state === 'soon' ? 5000 + release.age : 0;
+  const priority = plugin.closed ? 100000 : release.state === 'overdue' ? 10000 + (release.age - policy.overdueDays) : release.state === 'soon' ? 5000 + release.age : 0;
   const score = priority + (compatibility ? 150 : 0) + (trend.direction === 'down' ? 120 + Math.min(99, Math.abs(trend.change)) : 0) + (plugin.openSupport > 0 ? 50 + Math.min(49, plugin.openSupport) : 0) + (incomplete ? 30 : 0) + (actions.some((action) => action.kind === 'rating') ? 30 : 0);
   const uncertainTrend = trend.direction === 'mixed';
-  const status = release.state === 'overdue' ? 'overdue' : actions.some((action) => action.level === 'watch') ? 'watch' : incomplete || uncertainTrend ? 'unknown' : 'healthy';
+  const status = plugin.closed ? 'closed' : release.state === 'overdue' ? 'overdue' : actions.some((action) => action.level === 'watch') ? 'watch' : incomplete || uncertainTrend ? 'unknown' : 'healthy';
   return { release, trend, compatibility, actions, status, score, incomplete };
 }

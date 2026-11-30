@@ -16,7 +16,9 @@ export const fetchWithHttps = (url) => new Promise((resolve, reject) => {
     family: 4,
     headers: { 'User-Agent': 'dash-my-plugins/2.0', Accept: 'application/json' },
   }, (response) => {
-    if (response.statusCode !== 200) {
+    // A closed plugin answers 404 with a JSON body ({ closed: true }); keep it so one closure doesn't block the board.
+    const closedCandidate = response.statusCode === 404;
+    if (response.statusCode !== 200 && !closedCandidate) {
       response.resume();
       finish(new Error(`WordPress.org returned HTTP ${response.statusCode}`));
       return;
@@ -26,8 +28,11 @@ export const fetchWithHttps = (url) => new Promise((resolve, reject) => {
     response.on('data', (chunk) => { body += chunk; });
     response.on('error', (error) => finish(error));
     response.on('end', () => {
-      try { finish(null, JSON.parse(body)); }
-      catch { finish(new Error('WordPress.org returned an invalid response')); }
+      let data;
+      try { data = JSON.parse(body); }
+      catch { finish(new Error('WordPress.org returned an invalid response')); return; }
+      if (closedCandidate && data?.closed !== true) finish(new Error('WordPress.org returned HTTP 404'));
+      else finish(null, data);
     });
   });
   timer = setTimeout(() => request.destroy(new Error('WordPress.org request timed out')), 15000);

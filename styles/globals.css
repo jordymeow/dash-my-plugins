@@ -24,6 +24,8 @@ svg { flex-shrink:0; vertical-align:middle; }
 .summary-chip { display:inline-flex; align-items:center; gap:5px; padding:6px 9px; border-radius:7px; line-height:1; }
 .summary-chip strong { font-weight:700; }
 .summary-attention { background:#fff0cc; color:#9a6411; }
+.summary-closed { background:#d93d1f; color:#fff; }
+.notice.notice-closed { background:#ffe2dc; color:#96331a; border-color:#ef8c70; }
 .summary-overdue { background:#ffe2dc; color:#ad432c; }
 .summary-ready { background:#e5f8ec; color:#317e58; }
 .summary-support { background:#eaf3ff; color:#4976a3; }
@@ -42,6 +44,7 @@ svg { flex-shrink:0; vertical-align:middle; }
 .health-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
 .health-card { --card-ink:#1b5948; --card-muted:#598476; --card-line:#b7dfca; min-width:0; padding:15px 16px 0; background:linear-gradient(145deg,#ecfff5,#ddf6e9); border:1px solid #a8dbbd; border-radius:14px; box-shadow:0 3px 8px #1d604d08; color:var(--card-ink); }
 .health-card.card-blue { --card-ink:#205d91; --card-muted:#577fa3; --card-line:#b6d4ed; background:linear-gradient(145deg,#eef7ff,#ddecff); border-color:#9cc4eb; }
+.health-card.card-closed { --card-ink:#8f2a1c; --card-muted:#b0594a; --card-line:#f2b8aa; background:linear-gradient(145deg,#fff0ec,#ffdcd3); border:2px solid #e0553a; border-top:4px solid #d93d1f; padding:12px 15px 0; box-shadow:0 0 0 3px #e0553a26,0 4px 12px #b0301a20; }
 .health-card.release-soon { border:2px solid #efb94e; border-top:4px solid #f4b630; padding:12px 15px 0; box-shadow:0 0 0 3px #ffce5d26,0 4px 12px #c38c2920; }
 .health-card.release-overdue { border:2px solid #e1876f; border-top:4px solid #ed7757; padding:12px 15px 0; box-shadow:0 0 0 3px #ed77571a; }
 .health-card-heading { display:flex; gap:10px; align-items:center; margin-bottom:10px; min-height:42px; }
@@ -57,6 +60,7 @@ svg { flex-shrink:0; vertical-align:middle; }
 .release-flag > span { display:flex; flex-direction:column; font-size:10px; line-height:1.25; }
 .release-flag strong { font-size:13px; font-weight:750; }
 .release-flag > svg { stroke-width:2; }
+.flag-closed { background:#d93d1f; border-color:#b8301a; color:#fff; }
 .flag-overdue { background:#ffb5a1; border-color:#ef8c70; color:#96331a; }
 .card-readings { display:grid; grid-template-columns:1fr 1fr 1.25fr; padding:9px 0 8px; border-top:1px solid var(--card-line); border-bottom:1px solid var(--card-line); gap:10px; }
 .card-reading { min-width:0; display:flex; flex-direction:column; text-align:left; padding:0; border:0; background:transparent; color:var(--card-ink); }
@@ -88,6 +92,7 @@ svg { flex-shrink:0; vertical-align:middle; }
 .card-next-action > span { flex:1; }
 .card-next-action > svg:last-child { opacity:.5; }
 .action-watch { color:#246a99; font-weight:550; }
+.health-card .action-closed { color:#b8301a; font-weight:700; }
 .action-urgent { color:#a74b39; font-weight:600; }
 .release-soon .card-next-action { color:#99611a; font-weight:600; }
 .release-overdue .card-next-action { color:#b3472b; font-weight:650; }

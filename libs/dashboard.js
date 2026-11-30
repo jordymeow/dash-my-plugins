@@ -11,6 +11,11 @@ const count = (value) => value === null || value === undefined || value === '' |
 
 async function loadPlugin(slug) {
   const [data, downloads] = await Promise.all([fetchPluginInfo(slug), fetchDownloadsStats(slug)]);
+  if (data?.closed) {
+    const fullName = decode(data.name || slug);
+    return { slug, fullName, name: shortName(fullName), available: false, closed: true, closedDate: data.closed_date || null, icon: null,
+      downloads: downloads ? Object.fromEntries(downloads.slice(-730).map(({ date, value }) => [date, value])) : null };;
+  }
   if (!data?.slug) return { slug, name: slug, fullName: slug, available: false, downloads: null, icon: null };
   const fullName = decode(data.name);
   const totalSupport = count(data.support_threads);
@@ -46,7 +51,7 @@ async function loadDashboard() {
     siteName: process.env.SITE_NAME?.trim() || 'Dash My Plugins',
     plugins, wpVersion, fetchedAt: new Date().toISOString(),
   };
-  if (slugs.length && (plugins.some((plugin) => !plugin.available || !plugin.downloads) || !wpVersion)) throw new Error('WordPress.org returned an incomplete snapshot.');
+  if (slugs.length && (plugins.some((plugin) => !plugin.closed && (!plugin.available || !plugin.downloads)) || !wpVersion)) throw new Error('WordPress.org returned an incomplete snapshot.');
   return snapshot;
 }
 
